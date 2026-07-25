@@ -5,6 +5,8 @@ import { onboardingSessions } from "../../database/schema/onboarding.js";
 import { CreateOnboardingInput } from "./onboarding.schema.js";
 import { InvalidOnboardingTransitionError } from "./onboarding.errors.js";
 
+type OnboardingSession = typeof onboardingSessions.$inferSelect;
+
 export async function create(data: CreateOnboardingInput) {
   const [session] = await db
     .insert(onboardingSessions)
@@ -18,7 +20,9 @@ export async function create(data: CreateOnboardingInput) {
   return session;
 }
 
-export async function findById(id: string) {
+export async function findById(
+  id: string,
+): Promise<OnboardingSession | undefined> {
   const [session] = await db
     .select()
     .from(onboardingSessions)
@@ -53,7 +57,12 @@ export async function recordValidationResult(
   id: string,
   changes: Partial<{
     step: "DETAILS" | "VALIDATION" | "REVIEW";
-    validationStatus: "PENDING" | "VALID" | "PARTIAL" | "INVALID" | "UNAVAILABLE";
+    validationStatus:
+      | "PENDING"
+      | "VALID"
+      | "PARTIAL"
+      | "INVALID"
+      | "UNAVAILABLE";
     providerItems: unknown;
     warnings: unknown;
     errorReason: string | null;

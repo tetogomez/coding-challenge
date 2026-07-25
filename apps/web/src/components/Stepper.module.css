@@ -1,0 +1,28 @@
+.stepper {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+
+.stepper li {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  border: 1px solid #ccc;
+}
+
+.upcoming {
+  color: #888;
+}
+
+.active {
+  border-color: #333;
+  font-weight: 600;
+}
+
+.complete {
+  border-color: #2a7a2a;
+  color: #2a7a2a;
+}
