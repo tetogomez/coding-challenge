@@ -7,7 +7,7 @@ import { InvalidOnboardingTransitionError } from "./onboarding.errors.js";
 
 type OnboardingSession = typeof onboardingSessions.$inferSelect;
 
-export async function create(data: CreateOnboardingInput) {
+export const create = async (data: CreateOnboardingInput) => {
   const [session] = await db
     .insert(onboardingSessions)
     .values({
@@ -18,11 +18,11 @@ export async function create(data: CreateOnboardingInput) {
     .returning();
 
   return session;
-}
+};
 
-export async function findById(
+export const findById = async (
   id: string,
-): Promise<OnboardingSession | undefined> {
+): Promise<OnboardingSession | undefined> => {
   const [session] = await db
     .select()
     .from(onboardingSessions)
@@ -30,9 +30,12 @@ export async function findById(
     .limit(1);
 
   return session;
-}
+};
 
-export async function updateDetails(id: string, data: CreateOnboardingInput) {
+export const updateDetails = async (
+  id: string,
+  data: CreateOnboardingInput,
+) => {
   const [session] = await db
     .update(onboardingSessions)
     .set({
@@ -51,9 +54,9 @@ export async function updateDetails(id: string, data: CreateOnboardingInput) {
     .returning();
 
   return session;
-}
+};
 
-export async function recordValidationResult(
+export const recordValidationResult = async (
   id: string,
   changes: Partial<{
     step: "DETAILS" | "VALIDATION" | "REVIEW";
@@ -68,7 +71,7 @@ export async function recordValidationResult(
     errorReason: string | null;
     validatedAt: Date | null;
   }>,
-) {
+) => {
   const [session] = await db
     .update(onboardingSessions)
     .set({ ...changes, updatedAt: new Date() })
@@ -76,9 +79,9 @@ export async function recordValidationResult(
     .returning();
 
   return session;
-}
+};
 
-export async function goLive(id: string) {
+export const goLive = async (id: string) => {
   return db.transaction(async (tx) => {
     const [session] = await tx
       .select()
@@ -111,4 +114,4 @@ export async function goLive(id: string) {
 
     return updated;
   });
-}
+};

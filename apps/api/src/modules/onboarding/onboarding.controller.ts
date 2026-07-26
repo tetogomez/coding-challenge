@@ -14,34 +14,34 @@ import {
 
 type OnboardingSession = typeof onboardingSessions.$inferSelect;
 
-function serializeSession(session: OnboardingSession) {
+const serializeSession = (session: OnboardingSession) => {
   const { apiKey, ...rest } = session;
 
   return {
     ...rest,
     apiKey: apiKey ? `****${apiKey.slice(-4)}` : null,
   };
-}
+};
 
-export async function createOnboarding(
+export const createOnboarding = async (
   request: FastifyRequest,
   reply: FastifyReply,
-) {
+) => {
   const data = createOnboardingSchema.parse(request.body);
 
   const session = await createSession(data);
 
   return reply.code(201).send(serializeSession(session));
-}
+};
 
-export async function getOnboardingSession(
+export const getOnboardingSession = async (
   request: FastifyRequest<{
     Params: {
       id: string;
     };
   }>,
   reply: FastifyReply,
-) {
+) => {
   const { id } = request.params;
 
   const session = await getSession(id);
@@ -53,12 +53,12 @@ export async function getOnboardingSession(
   }
 
   return reply.send(serializeSession(session));
-}
+};
 
-export async function submitOnboardingDetails(
+export const submitOnboardingDetails = async (
   request: FastifyRequest<{ Params: { id: string } }>,
   reply: FastifyReply,
-) {
+) => {
   const { id } = request.params;
   const data = createOnboardingSchema.parse(request.body);
 
@@ -69,12 +69,12 @@ export async function submitOnboardingDetails(
   }
 
   return reply.send(serializeSession(session));
-}
+};
 
-export async function validateOnboardingSession(
+export const validateOnboardingSession = async (
   request: FastifyRequest<{ Params: { id: string } }>,
   reply: FastifyReply,
-) {
+) => {
   const { id } = request.params;
 
   const session = await validateSession(id);
@@ -84,12 +84,12 @@ export async function validateOnboardingSession(
   }
 
   return reply.send(serializeSession(session));
-}
+};
 
-export async function goLiveOnboardingSession(
+export const goLiveOnboardingSession = async (
   request: FastifyRequest<{ Params: { id: string } }>,
   reply: FastifyReply,
-) {
+) => {
   const { id } = request.params;
 
   const session = await goLive(id);
@@ -99,4 +99,4 @@ export async function goLiveOnboardingSession(
   }
 
   return reply.send(serializeSession(session));
-}
+};

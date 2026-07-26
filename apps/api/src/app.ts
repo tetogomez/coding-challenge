@@ -5,7 +5,7 @@ import databasePlugin from "./plugins/database.js";
 import onboardingRoutes from "./modules/onboarding/onboarding.routes.js";
 import { InvalidOnboardingTransitionError } from "./modules/onboarding/onboarding.errors.js";
 
-export function buildApp() {
+export const buildApp = () => {
   const app = fastify({
     logger: true,
   });
@@ -38,4 +38,4 @@ export function buildApp() {
   });
 
   return app;
-}
+};

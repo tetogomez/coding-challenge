@@ -1,9 +1,12 @@
 import { ProviderUnavailableError } from "./provider.errors.js";
-import type { ProviderCredentials, ProviderResponse } from "./provider.types.js";
+import type {
+  ProviderCredentials,
+  ProviderResponse,
+} from "./provider.types.js";
 
-export async function callProvider(
+export const callProvider = async (
   credentials: ProviderCredentials,
-): Promise<ProviderResponse> {
+): Promise<ProviderResponse> => {
   const { accountId } = credentials;
 
   if (accountId.startsWith("unavailable-")) {
@@ -32,4 +35,4 @@ export async function callProvider(
       { id: "item-2", name: "Another Item" },
     ],
   };
-}
+};

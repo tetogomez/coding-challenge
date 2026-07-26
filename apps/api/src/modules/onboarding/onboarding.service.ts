@@ -9,23 +9,23 @@ import { InvalidOnboardingTransitionError } from "./onboarding.errors.js";
 
 type OnboardingSession = typeof onboardingSessions.$inferSelect;
 
-export async function createSession(data: CreateOnboardingInput) {
+export const createSession = async (data: CreateOnboardingInput) => {
   return repository.create(data);
-}
+};
 
-export async function getSession(id: string) {
+export const getSession = async (id: string) => {
   return repository.findById(id);
-}
+};
 
-export function assertCanSubmitDetails(session: OnboardingSession) {
+export const assertCanSubmitDetails = (session: OnboardingSession) => {
   if (session.isLive) {
     throw new InvalidOnboardingTransitionError(
       "Cannot edit details after the account has gone live.",
     );
   }
-}
+};
 
-export function assertCanValidate(session: OnboardingSession) {
+export const assertCanValidate = (session: OnboardingSession) => {
   if (session.isLive) {
     throw new InvalidOnboardingTransitionError(
       "Cannot re-validate after the account has gone live.",
@@ -37,9 +37,12 @@ export function assertCanValidate(session: OnboardingSession) {
       "Details must be submitted before validation can run.",
     );
   }
-}
+};
 
-export async function submitDetails(id: string, data: CreateOnboardingInput) {
+export const submitDetails = async (
+  id: string,
+  data: CreateOnboardingInput,
+) => {
   const session = await repository.findById(id);
 
   if (!session) {
@@ -49,9 +52,9 @@ export async function submitDetails(id: string, data: CreateOnboardingInput) {
   assertCanSubmitDetails(session);
 
   return repository.updateDetails(id, data);
-}
+};
 
-export async function validateSession(id: string) {
+export const validateSession = async (id: string) => {
   const session = await repository.findById(id);
 
   if (!session) {
@@ -94,8 +97,8 @@ export async function validateSession(id: string) {
 
     throw error;
   }
-}
+};
 
-export async function goLive(id: string) {
+export const goLive = async (id: string) => {
   return repository.goLive(id);
-}
+};
