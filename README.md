@@ -4,24 +4,9 @@ A resumable, multi-step onboarding wizard: a partner enters their company detail
 
 ## Stack
 
-- **Backend:** Node.js + TypeScript, **Fastify**, **Drizzle ORM**, **PostgreSQL**. Chosen because it's the strongest stack for showing idiomatic, production-style code within the time box — Fastify keeps the HTTP layer thin, Drizzle gives real SQL migrations without hiding the schema behind an opaque ORM.
+- **Backend:** Node.js + TypeScript, **Fastify**, **Drizzle ORM**, **PostgreSQL**. Node was chosen because it's the strongest stack for showing idiomatic, production-style code within the time box — Fastify keeps the HTTP layer thin, Drizzle provides real SQL migrations without hiding the schema behind an opaque ORM, and the latter two were chosen because I want to try something new.
+
 - **Frontend:** React + TypeScript (**Vite**), **CSS Modules**, **TanStack Query**. Vite over Next.js because this is a single wizard screen with no routing/SSR needs — a lighter setup is easier to reason about end-to-end. TanStack Query handles the request states (loading/error/retry) the brief explicitly asks the UI to surface, without hand-rolling that bookkeeping.
-
-### Type safety across the stack
-
-No codegen/OpenAPI — for this scope, `apps/web/src/api/types.ts` mirrors the backend's session shape (from `apps/api/src/database/schema/onboarding.ts` + the controller's serialized response) by hand. A conscious tradeoff: sharing a package or generating types would remove the duplication, but adds build/tooling overhead that isn't worth it for one small, stable contract with 5 endpoints.
-
-## Status
-
-The full slice (backend + frontend) is functionally complete:
-
-- ✅ Database schema + migrations for `onboarding_sessions` (Drizzle).
-- ✅ Mock Provider (`apps/api/src/modules/provider/`).
-- ✅ Full session API: create/resume, submit Details, trigger Validate, go-live (see [API](#api) below).
-- ✅ Idempotency on step submission and go-live; go-live is transactional and safe under concurrent calls.
-- ✅ Automated tests (unit + integration, see [Running tests](#running-tests)).
-- ✅ Frontend wizard: Details → Validate → Review/go-live, resumable via a session id persisted in `localStorage`, surfacing every `validationStatus` with retry (see [Running the frontend](#running-the-frontend)).
-- ✅ Frontend automated tests (Vitest + React Testing Library, see [Running tests](#running-tests)).
 
 ## Project structure
 

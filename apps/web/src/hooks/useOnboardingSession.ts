@@ -1,31 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
-import { ApiError } from '../api/client'
-import { useSessionQuery } from './useOnboarding'
+import { ApiError } from "../api/client";
+import { SESSION_ID_KEY } from "../shared/constant";
 
-const SESSION_ID_KEY = 'onboarding.sessionId'
+import { useSessionQuery } from "./useOnboarding";
 
-export function useOnboardingSession() {
+const useOnboardingSession = () => {
   const [sessionId, setSessionId] = useState<string | null>(() =>
     localStorage.getItem(SESSION_ID_KEY),
-  )
+  );
 
-  const sessionQuery = useSessionQuery(sessionId)
+  const sessionQuery = useSessionQuery(sessionId);
 
   const isStaleSession =
-    sessionQuery.error instanceof ApiError && sessionQuery.error.status === 404
-  const effectiveSessionId = isStaleSession ? null : sessionId
+    sessionQuery.error instanceof ApiError && sessionQuery.error.status === 404;
+  const effectiveSessionId = isStaleSession ? null : sessionId;
 
   useEffect(() => {
     if (isStaleSession) {
-      localStorage.removeItem(SESSION_ID_KEY)
+      localStorage.removeItem(SESSION_ID_KEY);
     }
-  }, [isStaleSession])
+  }, [isStaleSession]);
 
-  function handleSessionCreated(id: string) {
-    localStorage.setItem(SESSION_ID_KEY, id)
-    setSessionId(id)
-  }
+  const handleSessionCreated = (id: string) => {
+    localStorage.setItem(SESSION_ID_KEY, id);
+    setSessionId(id);
+  };
 
   return {
     session: sessionQuery.data,
@@ -33,5 +33,7 @@ export function useOnboardingSession() {
     isStaleSession,
     effectiveSessionId,
     handleSessionCreated,
-  }
-}
+  };
+};
+
+export { useOnboardingSession };
