@@ -11,4 +11,4 @@ export const STEPS: { key: OnboardingStep; label: string }[] = [
   { key: "REVIEW", label: "Review" },
 ];
 
-export const SESSION_ID_KEY = "onboarding.sessionId";
+export const SESSION_ID_KEY = "onboarding.sessionId" as const;
