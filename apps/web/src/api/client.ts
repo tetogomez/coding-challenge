@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+const request = async <T,>(path: string, init?: RequestInit): Promise<T> => {
   const res = await fetch(path, {
     ...init,
     headers: init?.body ? { 'Content-Type': 'application/json', ...init?.headers } : init?.headers,
@@ -26,32 +26,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
-export function createSession(data: DetailsFormInput) {
-  return request<OnboardingSession>('/onboarding/sessions', {
+export const createSession = (data: DetailsFormInput) =>
+  request<OnboardingSession>('/onboarding/sessions', {
     method: 'POST',
     body: JSON.stringify(data),
   })
-}
 
-export function getSession(id: string) {
-  return request<OnboardingSession>(`/onboarding/sessions/${id}`)
-}
+export const getSession = (id: string) =>
+  request<OnboardingSession>(`/onboarding/sessions/${id}`)
 
-export function submitDetails(id: string, data: DetailsFormInput) {
-  return request<OnboardingSession>(`/onboarding/sessions/${id}/details`, {
+export const submitDetails = (id: string, data: DetailsFormInput) =>
+  request<OnboardingSession>(`/onboarding/sessions/${id}/details`, {
     method: 'PUT',
     body: JSON.stringify(data),
   })
-}
 
-export function validateSession(id: string) {
-  return request<OnboardingSession>(`/onboarding/sessions/${id}/validate`, {
+export const validateSession = (id: string) =>
+  request<OnboardingSession>(`/onboarding/sessions/${id}/validate`, {
     method: 'POST',
   })
-}
 
-export function goLive(id: string) {
-  return request<OnboardingSession>(`/onboarding/sessions/${id}/go-live`, {
+export const goLive = (id: string) =>
+  request<OnboardingSession>(`/onboarding/sessions/${id}/go-live`, {
     method: 'POST',
   })
-}

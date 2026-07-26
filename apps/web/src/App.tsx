@@ -1,49 +1,34 @@
-import { useEffect, useState } from "react";
-import { ApiError } from "./api/client";
+import { useState } from "react";
+
 import {
-  useSessionQuery,
   useSubmitDetailsMutation,
   useValidateMutation,
-  useGoLiveMutation
+  useGoLiveMutation,
 } from "./hooks/useOnboarding";
-import Stepper from "./components/Stepper";
-import DetailsStep from "./components/DetailsStep";
-import ValidationStep from "./components/ValidationStep";
-import ReviewStep from './components/ReviewStep'
+import { useOnboardingSession } from "./hooks/useOnboardingSession";
+import Stepper from "./components/Stepper/Stepper";
+import DetailsStep from "./components/DetailsStep/DetailsStep";
+import ValidationStep from "./components/ValidationStep/ValidationStep";
+import ReviewStep from "./components/ReviewStep/ReviewStep";
 import styles from "./App.module.css";
 
-const SESSION_ID_KEY = "onboarding.sessionId";
-
 function App() {
-  const [sessionId, setSessionId] = useState<string | null>(() =>
-    localStorage.getItem(SESSION_ID_KEY),
-  );
   const [isEditingDetails, setIsEditingDetails] = useState(false);
 
-  const sessionQuery = useSessionQuery(sessionId);
-  const session = sessionQuery.data;
-
-  const isStaleSession =
-    sessionQuery.error instanceof ApiError && sessionQuery.error.status === 404;
-  const effectiveSessionId = isStaleSession ? null : sessionId;
-
-  useEffect(() => {
-    if (isStaleSession) {
-      localStorage.removeItem(SESSION_ID_KEY);
-    }
-  }, [isStaleSession]);
-
-  function handleSessionCreated(id: string) {
-    localStorage.setItem(SESSION_ID_KEY, id);
-    setSessionId(id);
-  }
+  const {
+    session,
+    sessionQuery,
+    isStaleSession,
+    effectiveSessionId,
+    handleSessionCreated,
+  } = useOnboardingSession();
 
   const submitDetails = useSubmitDetailsMutation(
     effectiveSessionId,
     handleSessionCreated,
   );
   const validate = useValidateMutation(effectiveSessionId ?? "");
-    const goLive = useGoLiveMutation(effectiveSessionId ?? '')
+  const goLive = useGoLiveMutation(effectiveSessionId ?? "");
 
   const showDetailsForm =
     !effectiveSessionId || isEditingDetails || session?.step === "DETAILS";
@@ -56,8 +41,10 @@ function App() {
 
       {effectiveSessionId && sessionQuery.isLoading && <p>Loading…</p>}
 
-       {sessionQuery.error && !isStaleSession && (
-        <p className={styles.error}>Something went wrong loading your session. Try refreshing.</p>
+      {sessionQuery.error && !isStaleSession && (
+        <p className={styles.error}>
+          Something went wrong loading your session. Try refreshing.
+        </p>
       )}
 
       {showDetailsForm && (
@@ -74,7 +61,7 @@ function App() {
           onEditDetails={() => setIsEditingDetails(true)}
         />
       )}
-       {!showDetailsForm && session?.step === 'REVIEW' && (
+      {!showDetailsForm && session?.step === "REVIEW" && (
         <ReviewStep
           session={session}
           mutation={goLive}
