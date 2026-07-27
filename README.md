@@ -82,6 +82,16 @@ exercise the retry path.
 
 **From the UI:** just type one of the prefixes above into the "Account ID" field on the Details step. Since the wizard persists its session id in `localStorage`, testing another prefix means starting a fresh session — either open an incognito window, or run `localStorage.removeItem('onboarding.sessionId')` in the devtools console and reload.
 
+## Resetting the wizard
+
+The frontend keeps the current session id in `localStorage` under the key `onboarding.sessionId` (see `SESSION_ID_KEY` in `apps/web/src/shared/constant.ts`) so a page refresh resumes the same session instead of starting over. To force a brand-new session — what's referred to elsewhere in this doc as "refreshing" the app — clear that key and reload:
+
+```js
+localStorage.removeItem('onboarding.sessionId')
+```
+
+If the id in `localStorage` points to a session that no longer exists (e.g. after a local DB reset), the app detects the resulting 404 and clears the key automatically, falling back to an empty Details form.
+
 ## Running tests
 
 ### Backend
